@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rosa Carrascal</title>
+<meta name="description" content="Rosa Carrascal: productos seleccionados que cambian cada día.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fdf6f5;--ink:#3a2328;--rose:#b83a5e;--card:#fff;--line:#f0d9dd;--muted:#8a6a70}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1416;--ink:#f6e6e8;--rose:#e0698a;--card:#2a1c1f;--line:#43292f;--muted:#b99aa1}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.serif{font-family:Georgia,"Times New Roman",serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
+.brand{font-size:26px;color:var(--rose);text-decoration:none;font-weight:700}
+.btn{background:var(--rose);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--rose);border:1.5px solid var(--rose)}.btn.sm{padding:5px 12px;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:0 20px 60px}
+.hero{text-align:center;padding:48px 0 28px}.hero h1{font-size:clamp(32px,6vw,52px);margin:0 0 8px;color:var(--rose)}.hero p{margin:0;color:var(--muted)}
+.hero.img{background-size:cover;background-position:center;border-radius:20px;padding:110px 20px;margin-top:20px}.hero.img h1,.hero.img p{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:baseline;margin:20px 0 14px}.bar h2{margin:0;font-size:26px}.bar small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}.card .b{padding:12px 14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;font-size:17px}.cat{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.card p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.price{font-weight:700;color:var(--rose);font-size:18px}.tag{position:absolute;top:10px;left:10px;background:var(--rose);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.empty{text-align:center;color:var(--muted);padding:50px 10px;border:1.5px dashed var(--line);border-radius:16px}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.item img{width:52px;height:52px;border-radius:10px;object-fit:cover}.item .g{flex:1}
+#cart{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.45);justify-content:flex-end}#cart.open{display:flex}
+#cart .d{background:var(--bg);width:min(400px,100%);height:100%;overflow:auto;padding:20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;display:none;z-index:30;font-size:14px}
+footer{text-align:center;color:var(--muted);padding:30px 20px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand serif" href="index.html">Rosa Carrascal</a>
+  <div style="display:flex;gap:8px">
+
+    <!-- ============================================================
+         BOTÓN "PANEL" — CÓMO DESHABILITARLO (elige UNA opción):
+
+         OPCIÓN 1 (recomendada): en el <script> de más abajo cambia
+                 const MOSTRAR_BOTON_PANEL = true;  por  false;
+
+         OPCIÓN 2: borra o comenta (con estos símbolos) la línea
+                 <a id="adm" ...>Panel</a> de aquí abajo.
+
+         OPCIÓN 3: déjalo oculto y entra escribiendo la dirección
+                 admin.html directamente en el navegador.
+
+         NOTA: ocultar el botón NO protege el panel. Para protegerlo
+         cambia la clave en admin.html y, en tu hosting, restringe la
+         carpeta o renombra admin.html a un nombre difícil de adivinar.
+         ============================================================ -->
+    <a id="adm" class="btn ghost sm" href="admin.html" hidden>Panel</a>
+
+    <button class="btn sm" id="cb">Carrito (<span id="cn">0</span>)</button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="cart"></div><div id="toast"></div>
+<footer>© Rosa Carrascal · Hecho con cariño</footer>
+<script>
+/* ---------- CONFIGURACIÓN ---------- */
+const MOSTRAR_BOTON_PANEL = true;   // <- pon false para DESHABILITAR el botón "Panel"
+const PRODUCTOS_POR_DIA = 8;        // cuántos productos se muestran y rotan cada 24 h
+/* ----------------------------------- */
+const $=s=>document.querySelector(s),DAY=864e5;let S={products:[],wa:'',hero:''},cart={},timer;
+if(MOSTRAR_BOTON_PANEL)$('#adm').hidden=false;else $('#adm').remove();
+const fmt=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n);
+function h(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='on')for(const[x,f]of Object.entries(v))e.addEventListener(x,f);else if(n==='class')e.className=v;else e.setAttribute(n,v)}for(const c of k.flat())if(c!=null)e.append(c);return e}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2500)}
+const pid=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/DAY);
+function picks(){const N=PRODUCTOS_POR_DIA,p=[...S.products].sort((a,b)=>a.created-b.created);if(p.length<=N)return p;const s=(pid()*N)%p.length;return Array.from({length:N},(_,i)=>p[(s+i)%p.length])}
+async function load(){let d=null;const local=()=>{try{return JSON.parse(localStorage.getItem('rc_data'))}catch(e){return null}};
+if(location.search.includes('preview'))d=local();            // vista previa desde el panel
+if(!d){try{const r=await fetch('productos.json',{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}}
+if(!d)d=local();if(d)S=d}
+function card(p){return h('div',{class:'card'},Date.now()-p.created<DAY?h('span',{class:'tag'},'Nuevo'):null,h('img',{src:p.img,alt:p.name,loading:'lazy'}),
+h('div',{class:'b'},h('span',{class:'cat'},p.cat||'Colección'),h('h3',{},p.name),h('p',{},p.desc||''),h('span',{class:'price'},fmt(p.price)),
+h('button',{class:'btn sm',on:{click:()=>{cart[p.id]=(cart[p.id]||0)+1;drawCart();toast('Añadido al carrito')}}},'Añadir al carrito')))}
+function home(){clearInterval(timer);const ps=picks();
+$('#app').replaceChildren(h('section',S.hero?{class:'hero img',style:'background-image:linear-gradient(rgba(40,10,20,.4),rgba(40,10,20,.4)),url("'+S.hero+'")'}:{class:'hero'},h('h1',{class:'serif'},'Rosa Carrascal'),h('p',{},'Piezas seleccionadas para ti, renovadas cada día.')),
+h('div',{class:'bar'},h('h2',{class:'serif'},'Selección de hoy'),h('small',{id:'cd'})),
+ps.length?h('div',{class:'grid'},ps.map(card)):h('div',{class:'empty'},'Pronto habrá productos nuevos.'));
+const day=pid(),tick=()=>{const n=new Date();n.setHours(24,0,0,0);const s=Math.max(0,Math.floor((n-Date.now())/1000)),f=x=>String(x).padStart(2,'0');
+$('#cd').textContent='Cambia en '+f(Math.floor(s/3600))+':'+f(Math.floor(s%3600/60))+':'+f(s%60);if(pid()!==day)home()};tick();timer=setInterval(tick,1000)}
+function drawCart(){const ids=Object.keys(cart).filter(i=>cart[i]>0&&S.products.some(p=>p.id===i));$('#cn').textContent=ids.reduce((s,i)=>s+cart[i],0);
+const c=$('#cart');let tot=0;const items=ids.map(i=>{const p=S.products.find(x=>x.id===i);tot+=p.price*cart[i];
+return h('div',{class:'item'},h('img',{src:p.img,alt:''}),h('div',{class:'g'},h('div',{},p.name),h('small',{},fmt(p.price)+' × '+cart[i])),
+h('button',{class:'btn ghost sm',on:{click:()=>{cart[i]--;drawCart()}}},'−'),h('button',{class:'btn ghost sm',on:{click:()=>{cart[i]++;drawCart()}}},'+'))});
+const msg='Hola Rosa, quiero pedir:\n'+ids.map(i=>{const p=S.products.find(x=>x.id===i);return '• '+cart[i]+' × '+p.name+' ('+fmt(p.price*cart[i])+')'}).join('\n')+'\nTotal: '+fmt(tot),wa=(S.wa||'').replace(/\D/g,'');
+c.replaceChildren(h('div',{class:'d'},h('div',{class:'bar',style:'margin-top:0'},h('h2',{class:'serif'},'Tu carrito'),h('button',{class:'btn ghost sm',on:{click:()=>c.classList.remove('open')}},'Cerrar')),
+ids.length?[items,h('p',{class:'price'},'Total: '+fmt(tot)),wa?h('a',{class:'btn',target:'_blank',rel:'noopener',href:'https://wa.me/'+wa+'?text='+encodeURIComponent(msg)},'Pedir por WhatsApp'):h('small',{},'La tienda aún no configuró su WhatsApp.')]:h('div',{class:'empty'},'Tu carrito está vacío.')))}
+$('#cb').onclick=()=>{drawCart();$('#cart').classList.add('open')};
+load().then(()=>{home();drawCart()});
+</script>
+</body>
+</html>

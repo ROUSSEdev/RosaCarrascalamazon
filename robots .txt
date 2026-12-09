@@ -1,0 +1,23 @@
+# robots.txt - Rosa Carrascal
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /panel
+Disallow: /carrito
+Disallow: /checkout
+
+# Bloquear rastreadores de IA que copian contenido y fotos
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+# Cambia esta dirección por la de tu dominio cuando lo tengas
+Sitemap: https://www.tudominio.com/sitemap.xml

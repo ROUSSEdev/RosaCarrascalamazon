@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel · Rosa Carrascal</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fdf6f5;--ink:#3a2328;--rose:#b83a5e;--card:#fff;--line:#f0d9dd;--muted:#8a6a70}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1416;--ink:#f6e6e8;--rose:#e0698a;--card:#2a1c1f;--line:#43292f;--muted:#b99aa1}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:20px 20px 60px}h1,h2{font-family:Georgia,serif;color:var(--rose);margin:.3em 0}
+.btn{background:var(--rose);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--rose);border:1.5px solid var(--rose)}.btn.sm{padding:5px 12px;font-size:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:14px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.item img{width:52px;height:52px;border-radius:10px;object-fit:cover}.item .g{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}small{color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;display:none;font-size:14px}
+</style>
+</head>
+<body>
+<main id="app"></main><div id="toast"></div>
+<script>
+/* ---------- CONFIGURACIÓN ---------- */
+// Clave inicial: rosa2026  (CÁMBIALA). Para crear otra, abre la consola del navegador y ejecuta:
+// crypto.subtle.digest('SHA-256',new TextEncoder().encode('TU_CLAVE')).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))
+// y pega el resultado aquí:
+const CLAVE_HASH='aa311c87ae01030d46f14b33ea9be4697700c8567ee5160e4615bf876514c3b3';
+/* ----------------------------------- */
+const $=s=>document.querySelector(s),KEY='rc_data';let S={products:[],wa:'',hero:''};
+const fmt=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n);
+function h(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='on')for(const[x,f]of Object.entries(v))e.addEventListener(x,f);else if(n==='class')e.className=v;else e.setAttribute(n,v)}for(const c of k.flat())if(c!=null)e.append(c);return e}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3000)}
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('Memoria llena: descarga productos.json y elimina productos antiguos');return false}}
+function shrink(file,m=640){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};i.onerror=()=>no(new Error('Imagen no válida'));i.src=u})}
+function login(){const p=h('input',{type:'password',placeholder:'Clave'});const go=async()=>{if(await sha(p.value)===CLAVE_HASH){sessionStorage.setItem('rc_ok','1');panel()}else toast('Clave incorrecta')};
+p.addEventListener('keydown',e=>e.key==='Enter'&&go());
+$('#app').replaceChildren(h('div',{class:'panel',style:'max-width:360px;margin:80px auto'},h('h2',{},'Panel Rosa Carrascal'),h('label',{},'Clave de administrador'),p,h('p',{},h('button',{class:'btn',on:{click:go}},'Entrar'))))}
+function panel(){try{const l=JSON.parse(localStorage.getItem(KEY));if(l)S=l}catch(e){}
+const f={name:h('input',{maxlength:80}),price:h('input',{type:'number',min:0,step:100}),cat:h('input',{maxlength:40}),desc:h('textarea',{rows:3,maxlength:200}),img:h('input',{type:'file',accept:'image/*'}),hero:h('input',{type:'file',accept:'image/*'}),wa:h('input',{type:'tel',placeholder:'573001234567'}),imp:h('input',{type:'file',accept:'application/json'})};f.wa.value=S.wa||'';
+const kb=Math.round(JSON.stringify(S).length/1024);
+$('#app').replaceChildren(h('div',{class:'top'},h('h1',{},'Panel de administración'),h('div',{},h('a',{class:'btn ghost sm',href:'index.html?preview=1',target:'_blank'},'Vista previa'))),
+h('div',{class:'panel'},h('b',{},'¿Cómo publicar los cambios?'),h('p',{},h('small',{},'1) Crea tus productos. 2) Pulsa "Descargar productos.json". 3) Sube ese archivo a tu hosting junto a index.html (reemplazando el anterior). Hasta entonces, solo tú ves los cambios en la vista previa.'))),
+h('div',{class:'panel'},h('h2',{},'Nuevo producto'),h('div',{class:'row'},h('div',{},h('label',{},'Nombre'),f.name),h('div',{},h('label',{},'Precio (COP)'),f.price)),
+h('div',{class:'row'},h('div',{},h('label',{},'Categoría'),f.cat),h('div',{},h('label',{},'Foto'),f.img)),h('label',{},'Descripción corta'),f.desc,
+h('p',{},h('button',{class:'btn',on:{click:async()=>{const fl=f.img.files[0],n=f.name.value.trim();if(!n||f.price.value===''||!fl){toast('Completa nombre, precio y foto');return}
+try{S.products.push({id:'p'+Date.now().toString(36),name:n,price:Number(f.price.value),cat:f.cat.value.trim(),desc:f.desc.value.trim(),img:await shrink(fl),created:Date.now()});if(persist()){toast('Tarjeta creada');panel()}else S.products.pop()}catch(x){toast(x.message)}}}},'Crear tarjeta'))),
+h('div',{class:'panel'},h('h2',{},'Productos ('+S.products.length+')'),h('small',{},'Datos: ~'+kb+' KB'),
+S.products.length?[...S.products].reverse().map(p=>h('div',{class:'item'},h('img',{src:p.img,alt:''}),h('div',{class:'g'},h('div',{},p.name),h('small',{},fmt(p.price))),
+h('button',{class:'btn ghost sm',on:{click:()=>{S.products=S.products.filter(x=>x!==p);persist();panel()}}},'Eliminar'))):h('p',{},'Aún no hay productos.')),
+h('div',{class:'panel'},h('h2',{},'Foto de portada'),f.hero,h('p',{},h('button',{class:'btn sm',on:{click:async()=>{if(!f.hero.files[0]){toast('Elige una foto');return}try{S.hero=await shrink(f.hero.files[0],1400);persist();toast('Portada guardada');panel()}catch(x){toast(x.message)}}}},'Subir portada'),S.hero?h('button',{class:'btn ghost sm',style:'margin-left:8px',on:{click:()=>{S.hero='';persist();panel()}}},'Quitar'):null)),
+h('div',{class:'panel'},h('h2',{},'Pedidos por WhatsApp'),h('label',{},'Número con indicativo'),f.wa,h('p',{},h('button',{class:'btn sm',on:{click:()=>{S.wa=f.wa.value.trim();persist();toast('Guardado')}}},'Guardar'))),
+h('div',{class:'panel'},h('h2',{},'Publicar y respaldo'),h('p',{},h('button',{class:'btn',on:{click:()=>{const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:'productos.json'});a.click()}}},'Descargar productos.json')),
+h('label',{},'Cargar un productos.json existente (para editar desde otro equipo)'),f.imp,h('p',{},h('button',{class:'btn ghost sm',on:{click:async()=>{const fl=f.imp.files[0];if(!fl)return;try{S=JSON.parse(await fl.text());persist();toast('Cargado');panel()}catch(e){toast('Archivo no válido')}}}},'Cargar')),
+h('button',{class:'btn ghost sm',on:{click:()=>{sessionStorage.removeItem('rc_ok');login()}}},'Cerrar sesión')))}
+sessionStorage.getItem('rc_ok')==='1'?panel():login();
+</script>
+</body>
+</html>
